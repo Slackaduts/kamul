@@ -1,0 +1,46 @@
+[package]
+name = "kamul"
+version = "0.1.0"
+edition = "2021"
+description = "Wayland-native radial audio visualizer for Hyprland"
+
+[dependencies]
+# Wayland client + layer shell
+smithay-client-toolkit = { version = "0.20", features = ["calloop"] }
+wayland-client = "0.31"
+wayland-protocols = { version = "0.32", features = ["client", "unstable", "staging"] }
+wayland-protocols-wlr = { version = "0.3", features = ["client"] }
+wayland-backend = { version = "0.3", features = ["client_system"] }
+
+# Event loop
+calloop = "0.14"
+calloop-wayland-source = "0.4"
+
+# Audio capture (PipeWire native)
+pipewire = "0.8"
+
+# FFT
+rustfft = "6"
+
+# CLI
+clap = { version = "4", features = ["derive"] }
+
+# GPU rendering (EGL/GLES 3.1)
+glow = "0.16"
+khronos-egl = { version = "6", features = ["dynamic"] }
+drm-fourcc = "2"
+bytemuck = { version = "1", features = ["derive"] }
+
+# Allocator
+mimalloc = { version = "0.1", default-features = false }
+
+# Utilities
+log = "0.4"
+env_logger = "0.11"
+
+[profile.release]
+opt-level = 3
+lto = true
+strip = true
+codegen-units = 1
+panic = "abort"
