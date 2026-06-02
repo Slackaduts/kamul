@@ -141,7 +141,6 @@ fn main() {
     let framerate = args.framerate;
     let cached_color = parse_hex_color(&args.color);
     let low_cutoff = args.low_cutoff;
-    let volume_target = args.volume_target;
     let fade_delay = args.fade_delay;
     let fade_duration = args.fade_duration;
 
@@ -163,8 +162,8 @@ fn main() {
         width: surface_size,
         height: surface_size,
         audio_state,
-        analyzer_left: Analyzer::new(4096, bars_per_channel, filter_weights.clone(), low_cutoff, 22050.0, volume_target, hamming_window.clone()),
-        analyzer_right: Analyzer::new(4096, bars_per_channel, filter_weights, low_cutoff, 22050.0, volume_target, hamming_window),
+        analyzer_left: Analyzer::new(4096, bars_per_channel, filter_weights.clone(), low_cutoff, 22050.0, hamming_window.clone()),
+        analyzer_right: Analyzer::new(4096, bars_per_channel, filter_weights, low_cutoff, 22050.0, hamming_window),
         exit: false,
         dmabuf_global,
         dmabuf_formats,

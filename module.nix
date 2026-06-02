@@ -38,7 +38,6 @@ let
     (flagStr "attack" cfg.attack)
     (flagStr "fft-scale" cfg.fftScale)
     (flagStr "fft-cutoff" cfg.fftCutoff)
-    (flagStr "volume-target" cfg.volumeTarget)
     (flagStr "low-cutoff" cfg.lowCutoff)
     (flagStr "depth-divisor" cfg.depthDivisor)
   ] ++ lib.optional (cfg.source != "") (flagStr "source" cfg.source)
@@ -162,12 +161,6 @@ in {
       description = "FFT frequency-dependent cutoff.";
     };
 
-    volumeTarget = lib.mkOption {
-      type = lib.types.float;
-      default = 0.3;
-      description = "Volume normalization target RMS (higher = more active visualizer).";
-    };
-
     lowCutoff = lib.mkOption {
       type = lib.types.float;
       default = 30.0;
@@ -195,13 +188,22 @@ in {
 
   config = lib.mkIf cfg.enable {
     home.packages = [ cfg.package ];
-    # exec-once: start kamul on Hyprland launch
-    wayland.windowManager.hyprland.settings.exec-once = [
-      "sleep 0.5 && ${commandLine}"
-    ];
-    # exec: restart kamul on config reload (hyprctl reload / nixos-rebuild)
-    wayland.windowManager.hyprland.settings.exec = [
-      "pkill -x kamul; sleep 0.2; ${commandLine}"
-    ];
+
+    systemd.user.services.kamul = {
+      Unit = {
+        Description = "Kamul radial audio visualizer";
+        PartOf = [ "graphical-session.target" ];
+        After = [ "graphical-session.target" ];
+      };
+      Service = {
+        ExecStartPre = "-${pkgs.procps}/bin/pkill -x kamul";
+        ExecStart = "${pkgs.bash}/bin/bash -c '${commandLine}'";
+        Restart = "on-failure";
+        RestartSec = 2;
+      };
+      Install = {
+        WantedBy = [ "graphical-session.target" ];
+      };
+    };
   };
 }

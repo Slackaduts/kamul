@@ -76,10 +76,6 @@ pub struct Args {
     #[arg(long, default_value_t = 0.3)]
     pub fft_cutoff: f32,
 
-    /// Volume normalization target RMS (higher = more active visualizer)
-    #[arg(long, default_value_t = 0.3)]
-    pub volume_target: f32,
-
     /// Lowest displayed frequency in Hz (below this is sub-bass silence)
     #[arg(long, default_value_t = 30.0)]
     pub low_cutoff: f32,

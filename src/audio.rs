@@ -145,15 +145,13 @@ pub struct Analyzer {
     frames_since_update: u32,
     estimated_update_interval: f32,
     peak: f32,
-    rms_level: f32,
-    volume_target: f32,
     filter_weights: Vec<f32>,
 }
 
 const AVG_FRAMES: usize = 3;
 
 impl Analyzer {
-    pub fn new(fft_size: usize, num_bars: usize, filter_weights: Vec<f32>, low_cutoff: f32, sample_rate: f32, volume_target: f32, window: Arc<Vec<f32>>) -> Self {
+    pub fn new(fft_size: usize, num_bars: usize, filter_weights: Vec<f32>, low_cutoff: f32, sample_rate: f32, window: Arc<Vec<f32>>) -> Self {
         let min_bin = ((low_cutoff * fft_size as f32 / sample_rate).round() as usize).max(1);
 
         let avg_weights: Vec<f32> = (0..AVG_FRAMES)
@@ -186,8 +184,6 @@ impl Analyzer {
             frames_since_update: 0,
             estimated_update_interval: 3.0,
             peak: 1.0,
-            rms_level: volume_target,
-            volume_target,
             filter_weights,
         }
     }
@@ -210,23 +206,9 @@ impl Analyzer {
         self.frames_since_update = 0;
 
         let n = self.fft_size;
-        let rms = (samples.iter().take(n).map(|s| s * s).sum::<f32>() / n as f32).sqrt();
-
-        // Fast attack, slow release
-        if rms > self.rms_level {
-            self.rms_level = self.rms_level * 0.7 + rms * 0.3;
-        } else {
-            self.rms_level = self.rms_level * 0.995 + rms * 0.005;
-        }
-
-        let gain = if self.rms_level > 0.0001 {
-            (self.volume_target / self.rms_level).min(100.0)
-        } else {
-            1.0
-        };
 
         for (i, &s) in samples.iter().take(n).enumerate() {
-            self.fft_buffer[i] = Complex::new(s * gain * self.window[i], 0.0);
+            self.fft_buffer[i] = Complex::new(s * self.window[i], 0.0);
         }
         for i in samples.len()..n {
             self.fft_buffer[i] = Complex::new(0.0, 0.0);
